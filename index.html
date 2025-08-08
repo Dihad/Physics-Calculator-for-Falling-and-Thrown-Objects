@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Calculator for Falling and Thrown Objects</title>
+    <link rel="icon" type="image/png" href="https://dihad.github.io/Repeating-Decimal-Operations/web%20icon.jpeg" />
+    <style>
+        body {
+            background-color: #121212;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        h1 {
+            color: orange;
+        }
+        .box {
+            background-color: orange;
+            padding: 10px;
+            border-radius: 5px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        label, select, input, button {
+            display: block;
+            margin: 10px auto;
+            width: 80%;
+            padding: 8px;
+            border-radius: 5px;
+            border: none;
+        }
+        button {
+            background-color: orange;
+            color: #fff;
+            cursor: pointer;
+        }
+        .results {
+            margin-top: 20px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>Physics Calculator for Falling and Thrown Objects</h1>
+    <div class="box">Dihad</div>
+    <div class="container">
+        <label for="objectType">Object Type:</label>
+        <select id="objectType">
+            <option value="falling">Falling Object</option>
+            <option value="thrown">Thrown Object</option>
+        </select>
+
+        <div id="fallingInputs">
+            <label>Mass (kg): <input type="number" id="massF"></label>
+            <label>Height (m): <input type="number" id="heightF"></label>
+            <label>Gravity (m/s², optional): <input type="number" id="gF" placeholder="9.8"></label>
+            <label>Ek/Ep Ratio: <input type="number" step="0.01" id="ratioF"></label>
+        </div>
+
+        <div id="thrownInputs" style="display:none;">
+            <label>Initial Velocity u (m/s): <input type="number" id="uT"></label>
+            <label>Mass (kg): <input type="number" id="massT"></label>
+            <label>Gravity (m/s², optional): <input type="number" id="gT" placeholder="9.8"></label>
+            <label>Ek/Ep Ratio: <input type="number" step="0.01" id="ratioT"></label>
+        </div>
+
+        <button onclick="calculate()">Calculate</button>
+        <button onclick="resetForm()">Reset</button>
+
+        <div class="results" id="results"></div>
+    </div>
+
+    <script>
+        const objectType = document.getElementById('objectType');
+        const fallingInputs = document.getElementById('fallingInputs');
+        const thrownInputs = document.getElementById('thrownInputs');
+
+        objectType.addEventListener('change', () => {
+            if (objectType.value === 'falling') {
+                fallingInputs.style.display = 'block';
+                thrownInputs.style.display = 'none';
+            } else {
+                fallingInputs.style.display = 'none';
+                thrownInputs.style.display = 'block';
+            }
+        });
+
+        function calculate() {
+            const type = objectType.value;
+            const g = type === 'falling' ? parseFloat(document.getElementById('gF').value) || 9.8 : parseFloat(document.getElementById('gT').value) || 9.8;
+            let resultHTML = "";
+
+            if (type === 'falling') {
+                const m = parseFloat(document.getElementById('massF').value);
+                const h = parseFloat(document.getElementById('heightF').value);
+                const ratio = parseFloat(document.getElementById('ratioF').value);
+                if (isNaN(m) || isNaN(h) || isNaN(ratio)) return alert('Fill all fields');
+                const totalEnergy = m * g * h;
+                const heightAtRatio = h * (ratio / (1 + ratio));
+                resultHTML += `<p>Total Energy: ${totalEnergy.toFixed(2)} J</p>`;
+                resultHTML += `<p>Height at Ek/Ep=${ratio}: ${heightAtRatio.toFixed(2)} m</p>`;
+            } else {
+                const u = parseFloat(document.getElementById('uT').value);
+                const m = parseFloat(document.getElementById('massT').value);
+                const ratio = parseFloat(document.getElementById('ratioT').value);
+                if (isNaN(u) || isNaN(m) || isNaN(ratio)) return alert('Fill all fields');
+                const hMax = (u * u) / (2 * g);
+                const totalEnergy = 0.5 * m * u * u;
+                const heightAtRatio = hMax * (ratio / (1 + ratio));
+                resultHTML += `<p>Max Height: ${hMax.toFixed(2)} m</p>`;
+                resultHTML += `<p>Total Energy: ${totalEnergy.toFixed(2)} J</p>`;
+                resultHTML += `<p>Height at Ek/Ep=${ratio}: ${heightAtRatio.toFixed(2)} m</p>`;
+            }
+
+            document.getElementById('results').innerHTML = resultHTML;
+        }
+
+        function resetForm() {
+            document.querySelectorAll('input').forEach(input => input.value = '');
+            document.getElementById('results').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
